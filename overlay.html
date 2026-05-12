@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>AquilaFX Overlay</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-base:    #0A0F1E;
+    --bg-surface: #0F1526;
+    --bg-card:    #131929;
+    --accent:     #5B9CF6;
+    --text-primary:   #E8E8E8;
+    --text-secondary: #8A94A8;
+    --text-muted:     #3E4760;
+    --border:     #1C2540;
+  }
+
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .overlay {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    background: transparent;
+  }
+
+  /* Accent line sinistra */
+  .accent-line {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--accent);
+    opacity: 0.8;
+  }
+
+  /* HUD top bar */
+  .hud-top {
+    position: absolute;
+    top: 0; left: 0;
+    right: 320px;
+    height: 52px;
+    background: rgba(15, 21, 38, 0.95);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+  }
+
+  .hud-live {
+    background: var(--accent);
+    color: var(--bg-base);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    flex-shrink: 0;
+  }
+
+  .hud-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-primary);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.4s;
+  }
+
+  .hud-timer {
+    font-size: 14px;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Panel destra */
+  .right-panel {
+    position: absolute;
+    right: 0; top: 0;
+    width: 320px;
+    height: 1080px;
+    background: rgba(15, 21, 38, 0.97);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo-area {
+    padding: 22px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-wordmark {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 24px;
+    color: var(--text-primary);
+    letter-spacing: 0.04em;
+  }
+
+  .logo-wordmark span { color: var(--accent); }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-top: 2px;
+    transition: opacity 0.4s;
+  }
+
+  /* Chat */
+  .chat-widget {
+    flex: 1;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .chat-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    margin-bottom: 4px;
+  }
+
+  .chat-msg {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+  }
+
+  .chat-user {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .chat-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .cu1 { color: var(--accent); }
+  .cu2 { color: #7EC8A4; }
+  .cu3 { color: #C084FC; }
+  .cu4 { color: #F9A84D; }
+  .cu5 { color: #F87171; }
+
+  /* Stats */
+  .stats-bar {
+    padding: 14px 16px;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 20px;
+  }
+
+  .stat-item { display: flex; flex-direction: column; gap: 2px; }
+
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .stat-lbl {
+    font-size: 9px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  /* Ticker */
+  .ticker {
+    position: absolute;
+    bottom: 0; left: 0;
+    right: 320px;
+    height: 36px;
+    background: rgba(15, 21, 38, 0.95);
+    border-top: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .ticker-tag {
+    background: var(--accent);
+    color: var(--bg-base);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    padding: 0 18px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .ticker-scroll {
+    display: flex;
+    animation: scroll-t 28s linear infinite;
+    white-space: nowrap;
+  }
+
+  .ticker-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 0 20px;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+
+  @keyframes scroll-t {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Griglia di sfondo sottile */
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 80px 80px;
+    opacity: 0.10;
+    pointer-events: none;
+  }
+
+  /* Transizione testo */
+  .fade { transition: opacity 0.5s ease; }
+  .fade.updating { opacity: 0; }
+</style>
+</head>
+<body>
+<div class="overlay">
+  <div class="grid-bg"></div>
+  <div class="accent-line"></div>
+
+  <!-- HUD top -->
+  <div class="hud-top">
+    <span class="hud-live">LIVE</span>
+    <span class="hud-title fade" id="o-title">Market Morning — Gold &amp; Oil Setups</span>
+    <span class="hud-timer" id="o-timer">00:00:00</span>
+  </div>
+
+  <!-- Panel destra -->
+  <div class="right-panel">
+    <div class="logo-area">
+      <div class="logo-wordmark">AQUILA<span>FX</span></div>
+      <div class="logo-sub fade" id="o-sub">Trading Education</div>
+    </div>
+
+    <div class="chat-widget">
+      <div class="chat-label">Chat live</div>
+      <div class="chat-msg"><span class="chat-user cu1">TraderM_89</span><span class="chat-text">il gold tiene il supporto?</span></div>
+      <div class="chat-msg"><span class="chat-user cu2">LuigiT</span><span class="chat-text">ottima analisi!</span></div>
+      <div class="chat-msg"><span class="chat-user cu3">FrancyFX</span><span class="chat-text">!metodologia</span></div>
+      <div class="chat-msg"><span class="chat-user cu4">AlexInv</span><span class="chat-text">qual è lo stop loss?</span></div>
+      <div class="chat-msg"><span class="chat-user cu1">MarcoK</span><span class="chat-text">primo giorno qua 🤙</span></div>
+      <div class="chat-msg"><span class="chat-user cu2">SaraT</span><span class="chat-text">lasci correre il trade?</span></div>
+      <div class="chat-msg"><span class="chat-user cu5">DaveM</span><span class="chat-text">che setup stai usando?</span></div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-val" id="o-viewers">—</span>
+        <span class="stat-lbl">Viewer</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val" id="o-followers">—</span>
+        <span class="stat-lbl">Follow</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val" id="o-subs">—</span>
+        <span class="stat-lbl">Sub</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ticker -->
+  <div class="ticker">
+    <span class="ticker-tag" id="o-ticker-tag">AQUILAFX</span>
+    <div class="ticker-scroll" id="o-ticker-scroll">
+      <span class="ticker-text" id="o-ticker-a">Gold setup attivo · Newsletter → aquilafx.com · Prossima stream: Giovedì 20:00 ·&nbsp;</span>
+      <span class="ticker-text" id="o-ticker-b">Gold setup attivo · Newsletter → aquilafx.com · Prossima stream: Giovedì 20:00 ·&nbsp;</span>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDfftXbBAxkD1JxqDXwgk16x_rJjt8qsso",
+    authDomain: "aquilafx-overlay.firebaseapp.com",
+    databaseURL: "https://aquilafx-overlay-default-rtdb.firebaseio.com",
+    projectId: "aquilafx-overlay",
+    storageBucket: "aquilafx-overlay.firebasestorage.app",
+    messagingSenderId: "104606943823",
+    appId: "1:104606943823:web:e1be8c7c322ca7af1db83a"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // Helper: aggiorna testo con fade
+  function updateText(id, value) {
+    const el = document.getElementById(id);
+    if (!el || el.textContent === value) return;
+    el.classList.add('updating');
+    setTimeout(() => {
+      el.textContent = value;
+      el.classList.remove('updating');
+    }, 300);
+  }
+
+  // Helper: aggiorna ticker
+  function updateTicker(text, tag) {
+    if (tag) document.getElementById('o-ticker-tag').textContent = tag;
+    if (text) {
+      const t = text + '\u00a0';
+      document.getElementById('o-ticker-a').textContent = t;
+      document.getElementById('o-ticker-b').textContent = t;
+    }
+  }
+
+  // Ascolta Firebase in tempo reale
+  onValue(ref(db, 'overlay'), (snapshot) => {
+    const data = snapshot.val();
+    if (!data) return;
+    if (data.title)     updateText('o-title', data.title);
+    if (data.subtitle)  updateText('o-sub', data.subtitle);
+    if (data.viewers)   updateText('o-viewers', data.viewers);
+    if (data.followers) updateText('o-followers', data.followers);
+    if (data.subs)      updateText('o-subs', data.subs);
+    updateTicker(data.ticker, data.tickerTag);
+  });
+
+  // Timer live
+  let seconds = 0;
+  setInterval(() => {
+    seconds++;
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    document.getElementById('o-timer').textContent =
+      String(h).padStart(2,'0') + ':' +
+      String(m).padStart(2,'0') + ':' +
+      String(s).padStart(2,'0');
+  }, 1000);
+</script>
+</body>
+</html>

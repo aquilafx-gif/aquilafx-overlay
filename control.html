@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquilaFX — Pannello di Controllo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-base:    #0A0F1E;
+    --bg-surface: #0F1526;
+    --bg-card:    #131929;
+    --bg-raised:  #182035;
+    --accent:     #5B9CF6;
+    --accent-dim: #3A6FCC;
+    --text-primary:   #E8E8E8;
+    --text-secondary: #8A94A8;
+    --text-muted:     #3E4760;
+    --border:     #1C2540;
+    --success:    #4ade80;
+    --warning:    #F9A84D;
+    --danger:     #F87171;
+  }
+
+  body {
+    background: var(--bg-base);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Header */
+  .header {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--text-primary);
+  }
+
+  .logo span { color: var(--accent); }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--bg-card);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+
+  .status-dot.connected { background: var(--success); box-shadow: 0 0 6px var(--success); }
+  .status-dot.saving    { background: var(--warning); }
+  .status-dot.error     { background: var(--danger); }
+
+  #status-text { transition: color 0.3s; }
+
+  /* Layout principale */
+  .main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* Section */
+  .section {
+    background: var(--bg-surface);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .section-header {
+    background: var(--bg-card);
+    border-bottom: 1.5px solid var(--accent);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    color: var(--text-primary);
+    letter-spacing: 0.06em;
+    flex: 1;
+  }
+
+  .section-hint {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .section-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Field */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .field input, .field textarea {
+    background: var(--bg-card);
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+    resize: none;
+  }
+
+  .field input:focus, .field textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .field input::placeholder, .field textarea::placeholder {
+    color: var(--text-muted);
+  }
+
+  .fields-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* Preset buttons */
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .preset-btn {
+    background: var(--bg-raised);
+    border: 0.5px solid var(--border);
+    border-radius: 5px;
+    color: var(--text-secondary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--bg-card);
+  }
+
+  /* Salva button */
+  .save-btn {
+    width: 100%;
+    background: var(--accent);
+    color: var(--bg-base);
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-top: 4px;
+  }
+
+  .save-btn:hover { background: #7AB3F8; }
+  .save-btn:active { transform: scale(0.98); }
+  .save-btn:disabled { background: var(--text-muted); cursor: not-allowed; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--bg-raised);
+    border: 0.5px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 12px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.3s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .toast-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    flex-shrink: 0;
+  }
+
+  /* Divisore */
+  .divider {
+    height: 0.5px;
+    background: var(--border);
+    margin: 0 -16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="logo">AQUILA<span>FX</span></div>
+    <div class="logo-sub">Pannello di controllo overlay</div>
+  </div>
+  <div class="status-pill">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-text">Connessione...</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- STREAM INFO -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot"></div>
+      <span class="section-title">INFO STREAM</span>
+      <span class="section-hint">HUD in alto sull'overlay</span>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <span class="field-label">Titolo stream</span>
+        <input type="text" id="i-title" placeholder="Es. Market Morning — Gold & Oil Setups">
+      </div>
+
+      <div class="field">
+        <span class="field-label">Preset rapidi</span>
+        <div class="presets">
+          <button class="preset-btn" onclick="setPreset('title', 'Market Morning — Gold & Oil Setups')">Market Morning</button>
+          <button class="preset-btn" onclick="setPreset('title', 'AquilaCast — Talk con ospite')">AquilaCast</button>
+          <button class="preset-btn" onclick="setPreset('title', 'Weekly Review — Analisi della settimana')">Weekly Review</button>
+          <button class="preset-btn" onclick="setPreset('title', 'Just Chatting — Q&A aperto')">Just Chatting</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <span class="field-label">Sottotitolo panel laterale</span>
+        <input type="text" id="i-sub" placeholder="Es. Trading Education · Community">
+      </div>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot"></div>
+      <span class="section-title">TICKER SCORREVOLE</span>
+      <span class="section-hint">Barra in basso sull'overlay</span>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <span class="field-label">Tag (etichetta sinistra)</span>
+        <input type="text" id="i-ticker-tag" placeholder="AQUILAFX">
+      </div>
+
+      <div class="field">
+        <span class="field-label">Testo scorrevole</span>
+        <textarea id="i-ticker" rows="2" placeholder="Gold setup attivo · Newsletter → aquilafx.com · Prossima stream: Giovedì 20:00 ·"></textarea>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Preset ticker</span>
+        <div class="presets">
+          <button class="preset-btn" onclick="setPreset('ticker', 'Gold setup attivo · Oil in analisi · Newsletter → aquilafx.com · Prossima stream: Giovedì 20:00 ·')">Default</button>
+          <button class="preset-btn" onclick="setPreset('ticker', 'Usa !setup !metodologia !newsletter in chat · Iscriviti al canale ·')">Comandi chat</button>
+          <button class="preset-btn" onclick="setPreset('ticker', 'AquilaCast in diretta — fai le tue domande in chat · ')">AquilaCast</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATISTICHE -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot"></div>
+      <span class="section-title">STATISTICHE</span>
+      <span class="section-hint">Panel laterale in basso</span>
+    </div>
+    <div class="section-body">
+      <div class="fields-row">
+        <div class="field">
+          <span class="field-label">Viewer</span>
+          <input type="text" id="i-viewers" placeholder="847">
+        </div>
+        <div class="field">
+          <span class="field-label">Follower</span>
+          <input type="text" id="i-followers" placeholder="2.3K">
+        </div>
+        <div class="field">
+          <span class="field-label">Sub</span>
+          <input type="text" id="i-subs" placeholder="124">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SALVA -->
+  <button class="save-btn" id="save-btn" onclick="saveAll()">
+    Aggiorna overlay in diretta →
+  </button>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toast-msg">Overlay aggiornato!</span>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, set, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDfftXbBAxkD1JxqDXwgk16x_rJjt8qsso",
+    authDomain: "aquilafx-overlay.firebaseapp.com",
+    databaseURL: "https://aquilafx-overlay-default-rtdb.firebaseio.com",
+    projectId: "aquilafx-overlay",
+    storageBucket: "aquilafx-overlay.firebasestorage.app",
+    messagingSenderId: "104606943823",
+    appId: "1:104606943823:web:e1be8c7c322ca7af1db83a"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getDatabase(app);
+  const overlayRef = ref(db, 'overlay');
+
+  // Stato connessione
+  const dot  = document.getElementById('status-dot');
+  const stxt = document.getElementById('status-text');
+
+  function setStatus(state, text) {
+    dot.className = 'status-dot ' + state;
+    stxt.textContent = text;
+  }
+
+  // Carica valori correnti da Firebase all'avvio
+  get(overlayRef).then((snapshot) => {
+    const d = snapshot.val();
+    if (d) {
+      if (d.title)     document.getElementById('i-title').value     = d.title;
+      if (d.subtitle)  document.getElementById('i-sub').value       = d.subtitle;
+      if (d.ticker)    document.getElementById('i-ticker').value    = d.ticker;
+      if (d.tickerTag) document.getElementById('i-ticker-tag').value= d.tickerTag;
+      if (d.viewers)   document.getElementById('i-viewers').value   = d.viewers;
+      if (d.followers) document.getElementById('i-followers').value = d.followers;
+      if (d.subs)      document.getElementById('i-subs').value      = d.subs;
+    }
+    setStatus('connected', 'Connesso');
+  }).catch(() => {
+    setStatus('error', 'Errore connessione');
+  });
+
+  // Salva su Firebase
+  window.saveAll = async function() {
+    const btn = document.getElementById('save-btn');
+    btn.disabled = true;
+    setStatus('saving', 'Salvataggio...');
+
+    const data = {
+      title:     document.getElementById('i-title').value     || 'AquilaFX Live',
+      subtitle:  document.getElementById('i-sub').value       || 'Trading Education',
+      ticker:    document.getElementById('i-ticker').value    || '',
+      tickerTag: document.getElementById('i-ticker-tag').value|| 'AQUILAFX',
+      viewers:   document.getElementById('i-viewers').value   || '—',
+      followers: document.getElementById('i-followers').value || '—',
+      subs:      document.getElementById('i-subs').value      || '—',
+    };
+
+    try {
+      await set(overlayRef, data);
+      setStatus('connected', 'Connesso');
+      showToast('Overlay aggiornato in diretta!');
+    } catch (e) {
+      setStatus('error', 'Errore salvataggio');
+      showToast('Errore — riprova');
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  // Preset
+  window.setPreset = function(field, value) {
+    const map = {
+      title:  'i-title',
+      ticker: 'i-ticker',
+    };
+    if (map[field]) document.getElementById(map[field]).value = value;
+  };
+
+  // Toast
+  window.showToast = function(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  };
+
+  // Invio con Cmd/Ctrl + Enter
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') window.saveAll();
+  });
+</script>
+</body>
+</html>
